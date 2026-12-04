@@ -51,17 +51,22 @@ on:
       EXPERIMENT_SLACK_WEBHOOK_URL:
         required: true
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   submit-job:
-    runs-on: >-
-      ${{
-        inputs.region == 'runpod'
-        && fromJSON('{"group":"ArcCD"}')
-        || startsWith(inputs.region, 'azure-')
-        && fromJSON(format('{{"group":"ArcCD","labels":"{0}-cd"}}', inputs.region))
-        || fromJSON(format('{{"group":"ArcCD","labels":"{0}"}}', inputs.region))
-      }}
+    runs-on:
+      group: ArcCD
     steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        if: startsWith(inputs.region, 'aws-')
+        with:
+          role-to-assume: arn:aws:iam::179138733276:role/gha-job-scheduler
+          aws-region: ap-southeast-1
+          role-session-name: gha-${{ github.run_id }}
       - name: GitHub login
         id: auth
         uses: TimoWilhelm/action-github-app-auth@v1.0.0
@@ -123,5 +128,5 @@ jobs:
 
           python -m venv $VIRTUAL_ENV
           source $VIRTUAL_ENV/bin/activate
-          pip install git+https://x-access-token:${{ steps.auth.outputs.access-token }}@github.com/FinAI-Project/compass-mlops.git@main
+          pip install git+https://x-access-token:${{ steps.auth.outputs.access-token }}@github.com/FinAI-Project/compass-mlops.git@feature/batch-job-scheduler
           python app/single_job.py --data ${{ inputs.datapath }} --job-scheduler kubernetes
