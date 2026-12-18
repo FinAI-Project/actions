@@ -1,0 +1,61 @@
+name: Trivy Security Scan
+
+on:
+  workflow_call:
+    inputs:
+      scan-type:
+        description: "Trivy scan type"
+        type: string
+        default: "fs"
+      scan-ref:
+        description: "Scan target"
+        type: string
+        default: "."
+      scanners:
+        description: "Enabled scanners"
+        type: string
+        default: "vuln,secret,misconfig"
+      severity:
+        description: "Severity levels to report"
+        type: string
+        default: "HIGH,CRITICAL"
+      ignore-unfixed:
+        description: "Ignore vulnerabilities without fixes"
+        type: boolean
+        default: true
+      exit-code:
+        description: "Exit code when security issues are found"
+        type: string
+        default: "1"
+      timeout:
+        description: "Trivy scan timeout"
+        type: string
+        default: "10m"
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-scan:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run Trivy scanner
+        uses: aquasecurity/trivy-action@master
+        env:
+          TRIVY_SKIP_VERSION_CHECK: "true"
+          TRIVY_DISABLE_VEX_NOTICE: "true"
+          TRIVY_SHOW_SUPPRESSED: "true"
+        with:
+          scan-type: ${{ inputs.scan-type }}
+          scan-ref: ${{ inputs.scan-ref }}
+          scanners: ${{ inputs.scanners }}
+          severity: ${{ inputs.severity }}
+          ignore-unfixed: ${{ inputs.ignore-unfixed }}
+          exit-code: ${{ inputs.exit-code }}
+          timeout: ${{ inputs.timeout }}
+          format: table

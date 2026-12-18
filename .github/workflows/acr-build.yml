@@ -111,6 +111,7 @@ jobs:
         env:
           TRIVY_SKIP_VERSION_CHECK: "true"
           TRIVY_DISABLE_VEX_NOTICE: "true"
+          TRIVY_SHOW_SUPPRESSED: "true"
         with:
           image-ref: ${{ steps.meta.outputs.tags }}
           format: table
