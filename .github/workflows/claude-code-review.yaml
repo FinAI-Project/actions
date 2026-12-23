@@ -9,9 +9,6 @@ on:
       model:
         type: string
         default: claude-sonnet-5
-    secrets:
-      ANTHROPIC_API_KEY:
-        required: true
 
 concurrency:
   group: claude-code-review-${{ github.repository }}-${{ inputs.pr_number }}
@@ -37,7 +34,10 @@ jobs:
       - name: Run Claude code review
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_federation_rule_id: fdrl_019jaG9rTeUZccUJ1LpKHU3L
+          anthropic_organization_id: f5401b2a-cfd5-4cea-9cca-9cb4f6545897
+          anthropic_service_account_id: svac_017Hbwi7icH83tKEsvTLtkHX
+          anthropic_workspace_id: wrkspc_01G2PHTVLH6mZKnVDLLU2RLL
           track_progress: true
           prompt: |
             Review only the changes in pull request

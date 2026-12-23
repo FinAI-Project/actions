@@ -8,10 +8,7 @@ on:
         required: true
       model:
         type: string
-        default: gpt-5.5
-    secrets:
-      OPENAI_API_KEY:
-        required: true
+        default: gpt-6-sol
 
 concurrency:
   group: codex-review-${{ github.repository }}-${{ inputs.pr_number }}
@@ -25,9 +22,15 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      id-token: write
     outputs:
       final_message: ${{ steps.codex.outputs.final-message }}
     steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
       - name: Resolve pull request metadata
         id: pr
         uses: actions/github-script@v9
@@ -94,9 +97,11 @@ jobs:
 
       - name: Run Codex review
         id: codex
-        uses: openai/codex-action@v1.11
+        uses: openai/codex-action@v1.16
         with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          github-oidc: "true"
+          identity-provider-id: idp_3f4eee579646980878f287e1
+          service-account-id: user-f754ead95c4c978c6ca9c02f
           model: ${{ inputs.model }}
           permission-profile: ":read-only"
           safety-strategy: unsafe

@@ -9,11 +9,6 @@ on:
       pr_comment:
         type: string
         default: ""
-    secrets:
-      OPENAI_API_KEY:
-        required: true
-      ANTHROPIC_API_KEY:
-        required: true
 
 jobs:
   detect:
@@ -76,13 +71,12 @@ jobs:
     if: needs.detect.outputs.command == 'codex'
     uses: ./.github/workflows/codex-review.yaml
     permissions:
+      id-token: write
       contents: read
       pull-requests: write
       issues: write
     with:
       pr_number: ${{ inputs.pr_number }}
-    secrets:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
   claude:
     needs: detect
@@ -95,5 +89,3 @@ jobs:
       issues: write
     with:
       pr_number: ${{ inputs.pr_number }}
-    secrets:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
