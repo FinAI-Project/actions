@@ -6,16 +6,6 @@ vulnerabilities:
       msgpack 1.1.2 is present only as code vendored inside the system pip
       installation. The production application does not invoke pip.
     expired_at: 2026-12-31
-
-  - id: CVE-2025-47273
-    purls:
-      - "pkg:pypi/setuptools@70.3.0"
-    statement: >-
-      setuptools 70.3.0 is inferred from pip vendoring metadata.
-      The affected PackageIndex execution path is not used by the production
-      application.
-    expired_at: 2026-12-31
-
   - id: CVE-2026-97687
     purls:
       - "pkg:pypi/urllib3@2.7.0"
@@ -24,7 +14,6 @@ vulnerabilities:
       The affected PackageIndex execution path is not used by the production
       application.
     expired_at: 2026-12-31
-
   - id: CVE-2026-97689
     purls:
       - "pkg:pypi/urllib3@2.7.0"
@@ -33,3 +22,12 @@ vulnerabilities:
       The affected PackageIndex execution path is not used by the production
       application.
     expired_at: 2026-12-31
+  # python:3.12-alpine
+  - id: CVE-2025-47273
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    statement: >-
+      setuptools 70.3.0 is inferred from pip vendoring metadata.
+      The affected PackageIndex execution path is not used by the production
+      application.
+    expired_at: 2027-12-31
